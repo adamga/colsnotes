@@ -1,0 +1,23 @@
+{
+  "name": "colsnotes-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.1.0-alpha9",
+    "@remotion/cli": "^4.1.0-alpha9",
+    "@remotion/google-fonts": "^4.1.0-alpha9",
+    "@remotion/renderer": "^4.1.0-alpha9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.1.0-alpha9"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+
+# pipeline caches / intermediates
+work/
+__pycache__/
+
+# renderer
+video/node_modules/
+video/out/
+
+# studio app
+.env.local
+node_modules/
+data/

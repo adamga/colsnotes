@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Col's Notes Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="sun"></span><h1>Col's Notes <small>Studio</small></h1></div>
+    <button id="settingsBtn" class="ghost" aria-haspopup="dialog">⚙ Settings</button>
+  </header>
+
+  <main>
+    <section class="card" id="uploadCard">
+      <h2>1 · Upload notes</h2>
+      <form id="uploadForm">
+        <label class="drop" id="drop">
+          <input type="file" id="fileInput" name="notes" accept=".md,.markdown,.txt" multiple />
+          <span>Drop note files here or <u>browse</u> (<code>.md</code>). They're stored in <code>inbox/</code> and queued.</span>
+        </label>
+        <button type="submit">Add to queue</button>
+        <span id="uploadMsg" class="msg"></span>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>2 · Jobs <small>(queued notes)</small></h2>
+      <table>
+        <thead><tr><th>Note</th><th>Title</th><th>Uploaded</th><th></th></tr></thead>
+        <tbody id="jobsBody"></tbody>
+      </table>
+      <p id="jobsEmpty" class="empty">No queued notes. Upload one above.</p>
+    </section>
+
+    <section class="card">
+      <h2>3 · Library <small id="pollInfo"></small></h2>
+      <table>
+        <thead><tr><th>Note</th><th>Title</th><th>State</th><th>Updated</th><th></th></tr></thead>
+        <tbody id="libraryBody"></tbody>
+      </table>
+      <p id="libraryEmpty" class="empty">Nothing submitted yet.</p>
+    </section>
+  </main>
+
+  <dialog id="settingsDlg">
+    <form id="settingsForm" method="dialog">
+      <h2>Foundry settings</h2>
+      <p class="hint">Saved to <code>.env.local</code> in the repo root and reloaded on restart.</p>
+      <label>Foundry endpoint
+        <input name="ModelEndpoint" placeholder="https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;" required />
+      </label>
+      <label>Agent name
+        <input name="AgentName" placeholder="note-video-director" />
+        <span class="hint">Not needed if the endpoint is a full <code>…/agents/&lt;name&gt;/endpoint/protocols/openai/responses</code> URL.</span>
+      </label>
+      <label>Tenant ID <input name="SPTenantId" required /></label>
+      <label>Service principal client ID <input name="SPClientId" required /></label>
+      <label>Client secret <input name="SPClientSecret" type="password" autocomplete="new-password" required /></label>
+      <div class="row">
+        <span id="settingsMsg" class="msg"></span>
+        <button type="button" class="ghost" id="settingsCancel">Cancel</button>
+        <button type="submit" id="settingsSave">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

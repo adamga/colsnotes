@@ -1,0 +1,261 @@
+{
+  "noteId": "113026",
+  "logline": "Deal-hunter Dave goes full Cyber Monday frenzy until Col shows him the best deal of all: a decision that costs nothing.",
+  "captions": true,
+  "cast": {
+    "col": {"name": "Col", "skin": "#f1c9a5", "hair": "#b9bec4", "hairStyle": "grey-short", "shirt": "#e9a23b", "pants": "#1f3b3d", "accessory": "scarf", "build": "regular"},
+    "dave": {"name": "Dave", "skin": "#e0ac7e", "hair": "#3b2a20", "hairStyle": "cap", "shirt": "#2d8f9a", "pants": "#3a3f58", "accessory": "none", "build": "round"},
+    "sam": {"name": "Sam", "skin": "#f3cfb0", "hair": "#8a4b2a", "hairStyle": "long", "shirt": "#d9534f", "pants": "#1f3b3d", "accessory": "none", "build": "regular"},
+    "paul": {"name": "Paul", "skin": "#d7a27a", "hair": "#2b1d16", "hairStyle": "short", "shirt": "#7a5cc4", "pants": "#2a2f3a", "accessory": "beard", "build": "tall"}
+  },
+  "scenes": [
+    {
+      "beat": "11:58pm, Dave squints at a countdown, eyeing a second air fryer",
+      "sentences": [0],
+      "background": {"preset": "living-room", "time": "night"},
+      "camera": {"zoom": [1.0, 1.12]},
+      "actors": [
+        {"id": "dave", "x": 0.3, "y": 0.86, "pose": "sit", "expression": "thinking", "thought": "A second air fryer...?",
+         "changes": [{"at": 0.55, "pose": "type", "expression": "worried", "thought": "Do I NEED one?"}]}
+      ],
+      "props": [
+        {"emoji": "💻", "x": 0.3, "y": 0.75, "size": 120, "anim": "none"},
+        {"emoji": "🍟", "x": 0.82, "y": 0.62, "size": 130, "anim": "float", "at": 0.25}
+      ],
+      "graphics": [
+        {"type": "countdown", "from": "11:58", "x": 0.68, "y": 0.33, "size": 0.9}
+      ]
+    },
+    {
+      "beat": "11:59 - the answer is YES",
+      "sentences": [1],
+      "background": {"preset": "stage"},
+      "transition": "zoom",
+      "actors": [
+        {"id": "dave", "x": 0.5, "y": 0.84, "pose": "celebrate", "expression": "starry", "enter": "drop", "speech": "YES!"}
+      ],
+      "graphics": [
+        {"type": "countdown", "from": "11:59", "x": 0.2, "y": 0.3, "size": 0.6},
+        {"type": "stamp", "text": "Add to cart", "x": 0.74, "y": 0.36, "at": 0.35, "size": 0.75},
+        {"type": "confetti", "at": 0.4}
+      ]
+    },
+    {
+      "beat": "Cyber Monday turns careful people into fearless deal hunters with a warm credit card",
+      "sentences": [2],
+      "background": {"preset": "shop"},
+      "transition": "wipe",
+      "camera": {"zoom": [1.05, 1.0], "panX": [40, -40]},
+      "actors": [
+        {"id": "dave", "x": 0.2, "y": 0.86, "pose": "run", "expression": "determined", "holding": "💳", "enter": "left", "moveTo": {"x": 0.62, "at": 0.15, "dur": 0.5}}
+      ],
+      "props": [
+        {"emoji": "🔥", "x": 0.7, "y": 0.5, "size": 110, "anim": "pulse", "at": 0.5},
+        {"emoji": "🛒", "x": 0.85, "y": 0.78, "size": 170, "anim": "bounce", "at": 0.2}
+      ],
+      "graphics": [
+        {"type": "burst", "text": "CYBER MONDAY", "x": 0.78, "y": 0.28, "at": 0.05, "size": 0.85}
+      ],
+      "kinetic": {"text": "No fear. Very warm credit card.", "style": "slide", "position": "top", "at": 0.55}
+    },
+    {
+      "beat": "Dave's cart: rowing machine coat rack, label maker, three chargers, a smart mug",
+      "sentences": [3, 4],
+      "background": {"preset": "kitchen"},
+      "transition": "iris",
+      "actors": [
+        {"id": "dave", "x": 0.22, "y": 0.84, "pose": "type", "expression": "grin", "speech": "My cart!",
+         "changes": [
+           {"at": 0.3, "pose": "shrug", "expression": "laugh", "speech": "Coat rack by February"},
+           {"at": 0.55, "pose": "facepalm", "expression": "worried", "speech": "The other eleven ran off!"},
+           {"at": 0.78, "pose": "idle", "expression": "shocked", "speech": null}
+         ]},
+        {"id": "col", "x": 0.8, "y": 0.84, "pose": "sip", "expression": "wink", "holding": "☕", "enter": "right", "at": 0.78, "facing": "left", "speech": "Just drink the tea!"}
+      ],
+      "props": [
+        {"emoji": "🚣", "x": 0.55, "y": 0.45, "size": 150, "anim": "float", "at": 0.12, "until": 0.3},
+        {"emoji": "🧥", "x": 0.55, "y": 0.45, "size": 150, "anim": "wobble", "at": 0.3, "until": 0.42},
+        {"emoji": "🏷️", "x": 0.55, "y": 0.45, "size": 140, "anim": "spin", "at": 0.42, "until": 0.55},
+        {"emoji": "🔌", "x": 0.47, "y": 0.45, "size": 120, "anim": "bounce", "at": 0.55, "until": 0.76},
+        {"emoji": "🔌", "x": 0.57, "y": 0.45, "size": 120, "anim": "bounce", "at": 0.58, "until": 0.76},
+        {"emoji": "🔌", "x": 0.67, "y": 0.45, "size": 120, "anim": "bounce", "at": 0.61, "until": 0.76},
+        {"emoji": "☕", "x": 0.55, "y": 0.45, "size": 150, "anim": "pulse", "at": 0.76, "until": 1}
+      ],
+      "graphics": [
+        {"type": "priceTag", "text": "40% OFF", "x": 0.75, "y": 0.25, "at": 0.14, "until": 0.3},
+        {"type": "sign", "text": "Smart mug!", "x": 0.55, "y": 0.22, "at": 0.78, "size": 0.7}
+      ]
+    },
+    {
+      "beat": "Col admits a red ENDS TONIGHT banner hijacks his FOMO brain too",
+      "sentences": [5],
+      "background": {"preset": "abstract"},
+      "transition": "spin",
+      "actors": [
+        {"id": "col", "x": 0.3, "y": 0.86, "pose": "shrug", "expression": "happy", "speech": "Not judging!",
+         "changes": [{"at": 0.45, "pose": "cheer", "expression": "starry", "speech": null, "thought": "WANT."}]}
+      ],
+      "props": [
+        {"emoji": "🧠", "x": 0.3, "y": 0.2, "size": 120, "anim": "shake", "at": 0.5}
+      ],
+      "graphics": [
+        {"type": "stamp", "text": "Ends tonight!", "x": 0.68, "y": 0.42, "at": 0.25, "color": "#d9534f"}
+      ],
+      "kinetic": {"text": "FOMO brain activated", "style": "wave", "position": "bottom", "at": 0.6}
+    },
+    {
+      "beat": "How fast we get on a day like this",
+      "sentences": [6],
+      "background": {"preset": "road"},
+      "transition": "slide",
+      "actors": [
+        {"id": "dave", "x": 0.4, "y": 0.86, "pose": "run", "expression": "grin", "enter": "left"},
+        {"id": "col", "x": 0.6, "y": 0.86, "pose": "run", "expression": "laugh", "enter": "left", "at": 0.1}
+      ],
+      "props": [
+        {"emoji": "🛒", "x": 0.85, "y": 0.8, "size": 140, "anim": "drive", "direction": "right"}
+      ],
+      "kinetic": {"text": "Zoom!", "style": "stamp", "position": "top", "at": 0.15}
+    },
+    {
+      "beat": "Mr 'thinking about exercise since 2019' compares four blenders, reads 212 reviews, buys in nine minutes",
+      "sentences": [7],
+      "background": {"preset": "gym"},
+      "transition": "push-up",
+      "actors": [
+        {"id": "dave", "x": 0.28, "y": 0.86, "pose": "sleep", "expression": "sleepy", "thought": "Starting Monday...",
+         "changes": [
+           {"at": 0.3, "pose": "type", "expression": "determined", "thought": null},
+           {"at": 0.8, "pose": "celebrate", "expression": "starry", "speech": "Nine minutes flat!"}
+         ]}
+      ],
+      "props": [
+        {"emoji": "🏋️", "x": 0.1, "y": 0.62, "size": 130, "anim": "none"},
+        {"emoji": "💻", "x": 0.28, "y": 0.74, "size": 110, "anim": "none", "at": 0.3, "until": 0.8}
+      ],
+      "graphics": [
+        {"type": "calendar", "label": "2019", "x": 0.68, "y": 0.4, "until": 0.3},
+        {"type": "checklist", "items": ["Blender 1", "Blender 2", "Blender 3", "Blender 4"], "x": 0.68, "y": 0.42, "at": 0.3, "until": 0.56},
+        {"type": "meter", "label": "212 reviews read", "x": 0.68, "y": 0.4, "at": 0.56, "until": 0.8},
+        {"type": "stamp", "text": "Bought!", "x": 0.68, "y": 0.4, "at": 0.8}
+      ]
+    },
+    {
+      "beat": "Proof we can decide fast; a deadline makes waiting cost something",
+      "sentences": [8],
+      "background": {"preset": "office"},
+      "transition": "wipe",
+      "actors": [
+        {"id": "col", "x": 0.32, "y": 0.86, "pose": "point", "expression": "determined",
+         "changes": [{"at": 0.5, "pose": "think", "expression": "thinking"}]}
+      ],
+      "graphics": [
+        {"type": "lightbulb", "x": 0.68, "y": 0.42, "until": 0.5},
+        {"type": "clock", "x": 0.68, "y": 0.45, "at": 0.5}
+      ],
+      "kinetic": {"text": "Deadlines make waiting cost", "style": "highlight", "position": "top", "at": 0.45}
+    },
+    {
+      "beat": "'Later' feels free but it's the most expensive thing we own",
+      "sentences": [9],
+      "background": {"preset": "rain"},
+      "transition": "zoom",
+      "actors": [
+        {"id": "dave", "x": 0.3, "y": 0.86, "pose": "sad", "expression": "neutral", "thought": "Later...",
+         "changes": [{"at": 0.55, "pose": "idle", "expression": "shocked", "thought": null}]}
+      ],
+      "props": [
+        {"emoji": "💸", "x": 0.5, "y": 0.5, "size": 90, "anim": "rain", "count": 16, "at": 0.55}
+      ],
+      "graphics": [
+        {"type": "priceTag", "text": "LATER: FREE?", "x": 0.68, "y": 0.4, "at": 0.08, "until": 0.55},
+        {"type": "stamp", "text": "Most expensive", "x": 0.66, "y": 0.4, "at": 0.58}
+      ]
+    },
+    {
+      "beat": "Borrow the Cyber Monday trick: pick one thing, set a deadline. Midnight works.",
+      "sentences": [10, 11],
+      "background": {"preset": "sunrise"},
+      "transition": "sunburst",
+      "actors": [
+        {"id": "col", "x": 0.25, "y": 0.86, "pose": "point", "expression": "happy", "speech": "Pick ONE thing"},
+        {"id": "dave", "x": 0.75, "y": 0.86, "pose": "think", "expression": "thinking", "facing": "left", "at": 0.1,
+         "changes": [{"at": 0.62, "pose": "hold-up", "expression": "determined", "holding": "📝"}]}
+      ],
+      "graphics": [
+        {"type": "checklist", "items": ["Pick one thing", "Set a deadline"], "x": 0.5, "y": 0.32, "at": 0.15, "until": 0.62},
+        {"type": "countdown", "from": "11:59", "x": 0.5, "y": 0.3, "at": 0.62, "size": 0.7}
+      ],
+      "kinetic": {"text": "All it needs is a decision", "style": "pop", "position": "center", "at": 0.78}
+    },
+    {
+      "beat": "The best deals need no website: a walk, a call to a friend, two minutes on the dreaded thing",
+      "sentences": [12, 13],
+      "background": {"preset": "park"},
+      "transition": "iris",
+      "actors": [
+        {"id": "dave", "x": 0.15, "y": 0.86, "pose": "walk", "expression": "happy", "enter": "left", "moveTo": {"x": 0.42, "at": 0.15, "dur": 0.3},
+         "changes": [{"at": 0.72, "pose": "cheer", "expression": "laugh"}]},
+        {"id": "col", "x": 0.75, "y": 0.86, "pose": "wave", "expression": "grin", "holding": "📱", "facing": "left", "at": 0.35, "speech": "Alright, mate!",
+         "changes": [{"at": 0.7, "pose": "cheer", "expression": "happy", "speech": null}]}
+      ],
+      "props": [
+        {"emoji": "📦", "x": 0.88, "y": 0.62, "size": 120, "anim": "shake", "at": 0.82},
+        {"emoji": "♻️", "x": 0.88, "y": 0.45, "size": 80, "anim": "spin", "at": 0.85}
+      ],
+      "graphics": [
+        {"type": "sign", "text": "Best deals: £0", "x": 0.5, "y": 0.28, "until": 0.35, "size": 0.85},
+        {"type": "burst", "text": "FREE!", "x": 0.22, "y": 0.3, "at": 0.35, "size": 0.7},
+        {"type": "burst", "text": "FREE!", "x": 0.5, "y": 0.25, "at": 0.5, "size": 0.7, "color": "#f2a7a0"},
+        {"type": "burst", "text": "FREE TOO!", "x": 0.6, "y": 0.3, "at": 0.68, "size": 0.75, "color": "#7dbb7a"}
+      ]
+    },
+    {
+      "beat": "Enjoy the bargains - the best buy this week is a decision",
+      "sentences": [14],
+      "background": {"preset": "brand"},
+      "transition": "zoom",
+      "actors": [
+        {"id": "dave", "x": 0.33, "y": 0.86, "pose": "hold-up", "expression": "love", "holding": "🎁"},
+        {"id": "col", "x": 0.68, "y": 0.86, "pose": "cheer", "expression": "grin", "at": 0.15}
+      ],
+      "graphics": [
+        {"type": "sparkles", "x": 0.33, "y": 0.35, "at": 0.2},
+        {"type": "confetti", "at": 0.7}
+      ],
+      "kinetic": {"text": "Best buy this week: a decision", "style": "highlight", "position": "top", "at": 0.3}
+    },
+    {
+      "beat": "See you tomorrow, Col - decide by midnight",
+      "sentences": [15, 16, 17],
+      "background": {"preset": "night-city"},
+      "transition": "slide",
+      "actors": [
+        {"id": "col", "x": 0.35, "y": 0.86, "pose": "wave", "expression": "happy", "speech": "See you tomorrow!"}
+      ],
+      "graphics": [
+        {"type": "countdown", "from": "11:59", "x": 0.72, "y": 0.38, "size": 0.7}
+      ],
+      "kinetic": {"text": "Decide by midnight", "style": "stamp", "position": "top", "at": 0.55}
+    },
+    {
+      "beat": "P.S. Thanks Sam and Paul for a wonderful weekend in Calgary - first guest in their lovely home",
+      "sentences": [18, 19, 20],
+      "background": {"preset": "dining"},
+      "transition": "iris",
+      "actors": [
+        {"id": "sam", "x": 0.25, "y": 0.86, "pose": "wave", "expression": "happy", "speech": "Welcome to Calgary!"},
+        {"id": "paul", "x": 0.45, "y": 0.86, "pose": "cheer", "expression": "grin", "at": 0.05},
+        {"id": "col", "x": 0.75, "y": 0.86, "pose": "walk", "expression": "love", "enter": "right", "facing": "left", "at": 0.12,
+         "changes": [{"at": 0.45, "pose": "celebrate", "expression": "love", "speech": "First guest!"}, {"at": 0.8, "pose": "wave", "expression": "happy", "speech": "See you soon! xox"}]}
+      ],
+      "props": [
+        {"emoji": "🏔️", "x": 0.5, "y": 0.22, "size": 110, "anim": "float"},
+        {"emoji": "🏡", "x": 0.88, "y": 0.4, "size": 110, "anim": "pulse", "at": 0.45}
+      ],
+      "graphics": [
+        {"type": "hearts", "x": 0.6, "y": 0.3, "at": 0.45}
+      ]
+    }
+  ]
+}
