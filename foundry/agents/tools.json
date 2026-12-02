@@ -1,0 +1,275 @@
+{
+  "get_note_brief": {
+    "type": "function",
+    "name": "get_note_brief",
+    "description": "Return the note's title, date, body paragraphs and global sentence index (scene keys).",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "type": "string",
+          "description": "Note stem, e.g. note.113026"
+        }
+      },
+      "required": [
+        "stem"
+      ]
+    }
+  },
+  "load_skill": {
+    "type": "function",
+    "name": "load_skill",
+    "description": "Load a Col's Notes skill document: colsnotes-brand, note-storyboard, note-voiceover or colsnotes-video.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "colsnotes-brand",
+            "note-storyboard",
+            "note-voiceover",
+            "colsnotes-video"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  "generate_voiceover": {
+    "type": "function",
+    "name": "generate_voiceover",
+    "description": "Narrate the note body verbatim with gpt-audio-1.5 as a warm Liverpool (Scouse) man; returns duration, per-sentence timings and verbatim warnings. ~1 minute; cached.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "type": "string"
+        },
+        "voice": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ballad (default), ash, echo, verse or cedar"
+        },
+        "force": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Regenerate even if cached"
+        }
+      },
+      "required": [
+        "stem",
+        "voice",
+        "force"
+      ]
+    }
+  },
+  "write_storyboard": {
+    "type": "function",
+    "name": "write_storyboard",
+    "description": "Ask the storyteller sub-agent to write or revise the storyboard. Returns its summary and the validation result.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "brief": {
+          "type": "string",
+          "description": "Creative brief or the exact fixes to apply"
+        },
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem",
+        "brief"
+      ]
+    }
+  },
+  "render_preview": {
+    "type": "function",
+    "name": "render_preview",
+    "description": "Render QA stills (3 intro frames, one per scene, outro) and a contact sheet. 1-3 minutes.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem"
+      ]
+    }
+  },
+  "review_video": {
+    "type": "function",
+    "name": "review_video",
+    "description": "Ask the critic sub-agent to review the storyboard and contact sheet. Returns VERDICT, MUST FIX and NICE TO HAVE.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem"
+      ]
+    }
+  },
+  "start_render": {
+    "type": "function",
+    "name": "start_render",
+    "description": "Queue the final MP4 + SRT + VTT render in the Studio. Returns a job id immediately; the render continues after this conversation ends.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quality": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "final",
+            "draft",
+            null
+          ]
+        },
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem",
+        "quality"
+      ]
+    }
+  },
+  "get_render_status": {
+    "type": "function",
+    "name": "get_render_status",
+    "description": "Status of a render job: queued | rendering (progress %) | succeeded | failed.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId"
+      ]
+    }
+  },
+  "get_sentence_timings": {
+    "type": "function",
+    "name": "get_sentence_timings",
+    "description": "Narrated start/end seconds of every sentence.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem"
+      ]
+    }
+  },
+  "get_example_storyboard": {
+    "type": "function",
+    "name": "get_example_storyboard",
+    "description": "A complete approved reference storyboard (Cyber Monday note 113026).",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "required": []
+    }
+  },
+  "get_storyboard": {
+    "type": "function",
+    "name": "get_storyboard",
+    "description": "The current storyboard JSON for the note plus its validation result.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem"
+      ]
+    }
+  },
+  "save_storyboard": {
+    "type": "function",
+    "name": "save_storyboard",
+    "description": "Validate and save the complete storyboard JSON. Returns {valid, errors, warnings}.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "storyboard_json": {
+          "type": "string",
+          "description": "The whole storyboard document as a JSON string"
+        },
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem",
+        "storyboard_json"
+      ]
+    }
+  },
+  "lint_storyboard_layout": {
+    "type": "function",
+    "name": "lint_storyboard_layout",
+    "description": "Heuristic layout issues: caption band, off-frame, long bubbles, overlapping actors, static characters, crowding.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem"
+      ]
+    }
+  }
+}

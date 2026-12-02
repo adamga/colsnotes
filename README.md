@@ -25,29 +25,67 @@ python pipeline/notevid.py stills 113026   # QA frames + work/note.113026/stills
 python pipeline/notevid.py render 113026   # notesvids/note.113026.mp4 + .srt + .vtt
 ```
 
-`.env` (not committed) needs `SPTenantId`, `SPClientId`, `SPClientSecret` and `ModelEndpoint`.
+`.env` (not committed) needs `ModelEndpoint`, plus either `SPTenantId`, `SPClientId` and `SPClientSecret`
+(service principal) or nothing else if you're signed in with `az login` (set `AuthMode=azcli` to force it).
 
-## Studio web app (upload → Foundry agent → library)
+## Studio web app (upload → Foundry agents → local render → library)
 
-A small Node.js app in the repo root that queues notes and has a Microsoft Foundry agent make the videos.
+A Node.js app in the repo root. **Model work** happens in your Microsoft Foundry project: three prompt
+agents plus `gpt-audio-1.5`. **Everything else** happens in the Studio, wherever you run it: the job
+queue, every agent tool call, narration requests, storyboard validation, Remotion rendering and the
+video library. Set up Foundry with [`foundry/foundrycreate.md`](foundry/foundrycreate.md).
 
 ```
-npm install
-npm start            # http://127.0.0.1:3000 (PORT / HOST env vars override)
+npm install && (cd video && npm install) && pip install pillow
+npm start            # http://127.0.0.1:3105
 npm test
 ```
 
-1. **Upload** `.md` notes - they're saved to `inbox/` and queued.
-2. **Jobs** - click **Submit to agent** per note. The note is sent to the Foundry agent
-   (`…/agents/<AgentName>/endpoint/protocols/openai/responses`, `background: true`).
-3. **Library** - the server checks *submitted* / *in process* jobs every 15 s. When the agent run
-   completes, its `.mp4` and `.srt` (or `.vtt`) are saved to `outbox/<stem>/` and **Download files**
-   downloads both at once (allow multiple downloads in the browser if prompted).
+**`.env` settings for the Studio** (repo root; environment variables `PORT`, `STORAGE_ROOT`, `HOST` override them):
 
-The agent must return the two files, either as container-file citations or as JSON in its final
-message: `{"files":[{"name":"x.mp4","url":"…"},{"name":"x.srt","base64":"…"}]}`.
+| Setting | Default | Meaning |
+|---|---|---|
+| `Port` | `3105` | HTTP port |
+| `StorageRoot` | the app folder | Where every asset lives: `inbox/` (the queue), `outbox/<stem>/` (finished video, subtitles and the archived note), `data/` (job list, queue options and the pipeline's working files in `data/pipeline/`), `trash/` (deleted items) and `logs.md`. Relative paths are resolved from the app folder. Missing folders (including the storage root itself) are created at startup and recreated if they disappear while the Studio runs. If the storage root can't be created (e.g. a missing drive), the Studio stops with a clear message. |
 
-**⚙ Settings** edits the Foundry endpoint (project endpoint `https://<res>.services.ai.azure.com/api/projects/<project>`
-or a full agent responses URL), agent name, tenant, client ID and client secret, saved to `.env.local`
-(git-ignored) and reloaded on restart. On first run it is pre-filled from `.env`. The service principal
-needs the *Azure AI User* role on the Foundry project. Job state lives in `data/jobs.json`.
+The page has four steps:
+
+1. **Upload** `.md` notes. They're saved to `inbox/`. Files you drop straight into `inbox/` show up too.
+2. **Queue**: every note in the inbox, each with a checkbox and a **Process** button.
+   - **Process selected** sends the ticked notes.
+   - **Process automatically** picks up every note that arrives, oldest first.
+   - Notes are processed **one at a time**: a note you process while another is running waits its
+     turn in Jobs.
+   - *Render automatically when the critic is happy* and *Quality* apply to both.
+   - The switches are saved on the server, so automatic processing keeps going with the page closed.
+3. **Jobs**: notes underway (Waiting → Agents working → Rendering, with progress), notes awaiting
+   approval (**Preview**, **Render video**, **Revise…**) and failures (**Error** badge with the message,
+   **Revise…** or **Delete**). Each has the expandable **Debug log** of its run (with **📋 Copy**) and the
+   **$** cost button. When a job completes it leaves this list.
+4. **Library**: finished videos with title and date.
+   - **⬇ Download** gets the MP4, `.srt` and `.vtt`.
+   - **Revise…** asks for a comment and puts the note back in the **queue** with it. When processed,
+     the director revises the storyboard and the video is rendered again.
+   - **Delete** moves the files to `trash/`.
+   - **$** shows the AI usage and cost.
+
+**⚙ Settings**:
+- Project endpoint; director, storyteller and critic agent names; audio deployment, optional audio
+  endpoint and voice.
+- The **sign-in mode**: *signed-in user* (`az login` / OIDC, no secret stored) or *service principal*
+  (tenant, client ID and secret). See [`foundrycreate.md` §5](foundry/foundrycreate.md).
+- **🤖 Agents setup** (or *Set up agents →* in Settings) creates or updates the three prompt agents in
+  your project from `foundry/agents/`, over the Foundry REST API. No Azure CLI is needed.
+- **Test connection** checks tokens for both scopes and that the agents exist.
+- Saved to `.env.local` (git-ignored), seeded from `.env` on first run.
+
+**$ usage report**: one row per agent/model plus narration (gpt-audio), with calls, input/output tokens
+(cached, audio, reasoning), estimated cost and a total, plus earlier runs of the same note. Prices come
+from `foundry/pricing.json` (USD per 1M tokens). Edit it to match your agreement, or add any model that
+shows "n/a".
+
+**`logs.md`** (in the storage root): every run (process, revision or approved render) appends a section
+when it ends. It contains the AI cost table (Item | Tokens | Cost, with a total row), every step reported
+during the run, and the items it produced with their sizes (unchanged cached files are counted separately).
+
+Set `COLSNOTES_PYTHON` if Python isn't on `PATH` as `python` (Windows) or `python3`.

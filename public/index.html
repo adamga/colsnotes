@@ -9,7 +9,10 @@
 <body>
   <header>
     <div class="brand"><span class="sun"></span><h1>Col's Notes <small>Studio</small></h1></div>
-    <button id="settingsBtn" class="ghost" aria-haspopup="dialog">⚙ Settings</button>
+    <div class="header-actions">
+      <button id="agentsBtn" class="ghost" aria-haspopup="dialog">🤖 Agents setup</button>
+      <button id="settingsBtn" class="ghost" aria-haspopup="dialog">⚙ Settings</button>
+    </div>
   </header>
 
   <main>
@@ -26,44 +29,137 @@
     </section>
 
     <section class="card">
-      <h2>2 · Jobs <small>(queued notes)</small></h2>
+      <h2>2 · Queue <small>(notes in the inbox)</small></h2>
+      <div class="opts">
+        <label class="switch"><input type="checkbox" id="optAutoProcess" /> <b>Process automatically</b> <span class="hint">(one at a time, oldest first)</span></label>
+        <label><input type="checkbox" id="optAutoRender" checked /> Render automatically when the critic is happy</label>
+        <label>Quality
+          <select id="optQuality"><option value="final">Final 1080p</option><option value="draft">Draft (faster)</option></select>
+        </label>
+        <button id="processSelected" disabled>Process selected</button>
+      </div>
       <table>
-        <thead><tr><th>Note</th><th>Title</th><th>Uploaded</th><th></th></tr></thead>
-        <tbody id="jobsBody"></tbody>
+        <thead><tr><th class="sel"><input type="checkbox" id="selectAll" title="Select all" /></th><th>Note</th><th>Title</th><th>Added</th><th></th></tr></thead>
+        <tbody id="queueBody"></tbody>
       </table>
-      <p id="jobsEmpty" class="empty">No queued notes. Upload one above.</p>
+      <p id="queueEmpty" class="empty">The inbox is empty. Upload a note above (or drop files into <code id="inboxPath">inbox/</code>).</p>
     </section>
 
     <section class="card">
-      <h2>3 · Library <small id="pollInfo"></small></h2>
+      <h2>3 · Jobs <small id="pollInfo"></small></h2>
       <table>
         <thead><tr><th>Note</th><th>Title</th><th>State</th><th>Updated</th><th></th></tr></thead>
+        <tbody id="jobsBody"></tbody>
+      </table>
+      <p id="jobsEmpty" class="empty">Nothing in progress.</p>
+    </section>
+
+    <section class="card">
+      <h2>4 · Library</h2>
+      <table>
+        <thead><tr><th>Title</th><th>Date</th><th></th></tr></thead>
         <tbody id="libraryBody"></tbody>
       </table>
-      <p id="libraryEmpty" class="empty">Nothing submitted yet.</p>
+      <p id="libraryEmpty" class="empty">No finished videos yet.</p>
     </section>
   </main>
 
   <dialog id="settingsDlg">
     <form id="settingsForm" method="dialog">
-      <h2>Foundry settings</h2>
-      <p class="hint">Saved to <code>.env.local</code> in the repo root and reloaded on restart.</p>
-      <label>Foundry endpoint
-        <input name="ModelEndpoint" placeholder="https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;" required />
+      <h2>Foundry connection</h2>
+      <p class="hint">Fill in the connection, save, then use <b>Set up agents</b> to create the three agents automatically
+        (<code>foundry/foundrycreate.md</code>). Saved to <code>.env.local</code> and reloaded on restart.</p>
+      <label>Project endpoint
+        <input name="ProjectEndpoint" placeholder="https://&lt;account&gt;.services.ai.azure.com/api/projects/&lt;project&gt;" required />
       </label>
-      <label>Agent name
-        <input name="AgentName" placeholder="note-video-director" />
-        <span class="hint">Not needed if the endpoint is a full <code>…/agents/&lt;name&gt;/endpoint/protocols/openai/responses</code> URL.</span>
+      <div class="grid3">
+        <label>Director agent <input name="DirectorAgent" placeholder="colsnotes-video-director" required /></label>
+        <label>Storyteller agent <input name="StorytellerAgent" placeholder="colsnotes-storyteller" required /></label>
+        <label>Critic agent <input name="CriticAgent" placeholder="colsnotes-video-critic" required /></label>
+      </div>
+      <div class="grid3">
+        <label>Audio deployment <input name="AudioDeployment" placeholder="gpt-audio-1.5" required /></label>
+        <label>Voice
+          <select name="Voice"><option>ballad</option><option>ash</option><option>echo</option><option>verse</option><option>cedar</option></select>
+        </label>
+      </div>
+      <label>Audio endpoint <span class="hint">(optional)</span>
+        <input name="AudioEndpoint" id="audioEndpoint" placeholder="derived from the project endpoint" />
       </label>
-      <label>Tenant ID <input name="SPTenantId" required /></label>
-      <label>Service principal client ID <input name="SPClientId" required /></label>
-      <label>Client secret <input name="SPClientSecret" type="password" autocomplete="new-password" required /></label>
+      <fieldset>
+        <legend>Authentication</legend>
+        <label>Sign-in mode
+          <select name="AuthMode" id="authMode">
+            <option value="azcli">Signed-in user (az login / OIDC)</option>
+            <option value="serviceprincipal">Service principal (client ID + secret)</option>
+          </select>
+        </label>
+        <p class="hint" data-auth="azcli">Uses the account signed in with <code>az login</code> on the machine running the Studio.
+          That account needs the Foundry roles (see <code>foundrycreate.md</code> §5).</p>
+        <label>Tenant ID <span class="hint" data-auth="azcli">(optional; picks the tenant from your az login)</span>
+          <input name="SPTenantId" />
+        </label>
+        <label data-auth="serviceprincipal">Service principal client ID <input name="SPClientId" /></label>
+        <label data-auth="serviceprincipal">Client secret <input name="SPClientSecret" type="password" autocomplete="new-password" /></label>
+      </fieldset>
+      <ul id="testResults" class="checks"></ul>
       <div class="row">
         <span id="settingsMsg" class="msg"></span>
+        <button type="button" class="ghost" id="settingsTest">Test connection</button>
+        <button type="button" class="ghost" id="settingsAgents">Set up agents →</button>
         <button type="button" class="ghost" id="settingsCancel">Cancel</button>
         <button type="submit" id="settingsSave">Save</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="agentsDlg">
+    <form id="agentsForm" method="dialog">
+      <h2>Agents setup</h2>
+      <p class="hint">Creates or updates the director, storyteller and critic prompt agents in your Foundry project, with their
+        instructions and function tools from <code>foundry/agents/</code>. Uses the connection from Settings
+        (<span id="agentsAuth"></span>); no Azure CLI needed. Updating an agent publishes a new version.</p>
+      <label>Chat model deployment <span class="hint">(needs function calling + image input)</span>
+        <select id="agentsModel"></select>
+        <input id="agentsModelText" placeholder="deployment name, e.g. gpt-6.1-sol" hidden />
+      </label>
+      <p id="agentsDeployMsg" class="hint"></p>
+      <table class="agents">
+        <thead><tr><th></th><th>Agent</th><th>Status</th><th>Details</th></tr></thead>
+        <tbody id="agentsBody"></tbody>
+      </table>
+      <label class="inline"><input type="checkbox" id="agentsForce" /> Publish a new version even if up to date</label>
+      <ul id="agentsResults" class="checks"></ul>
+      <div class="row">
+        <span id="agentsMsg" class="msg"></span>
+        <button type="button" class="ghost" id="agentsRefresh">Refresh</button>
+        <button type="button" class="ghost" id="agentsClose">Close</button>
+        <button type="submit" id="agentsApply">Create / update agents</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="usageDlg">
+    <h2>$ AI usage &amp; cost</h2>
+    <p id="usageSub" class="hint"></p>
+    <table class="usage">
+      <thead><tr><th>Item (agent / step)</th><th>Model</th><th class="num">Calls</th><th class="num">Input tokens</th><th class="num">Output tokens</th><th class="num">Tokens</th><th class="num">Est. cost</th></tr></thead>
+      <tbody id="usageBody"></tbody>
+      <tfoot id="usageFoot"></tfoot>
+    </table>
+    <p id="usageJobTotal"></p>
+    <div id="usageRunsWrap">
+      <h3>Earlier runs of this note</h3>
+      <table class="usage">
+        <thead><tr><th>Run</th><th>Started</th><th>Result</th><th class="num">Calls</th><th class="num">Tokens</th><th class="num">Est. cost</th></tr></thead>
+        <tbody id="usageRuns"></tbody>
+      </table>
+    </div>
+    <p id="usageNote" class="hint"></p>
+    <div class="row">
+      <button type="button" class="ghost" id="usageCopy">📋 Copy as markdown</button>
+      <button type="button" id="usageClose">Close</button>
+    </div>
   </dialog>
 
   <script src="app.js"></script>

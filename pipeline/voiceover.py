@@ -11,6 +11,7 @@ import base64
 import difflib
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -23,7 +24,7 @@ from pathlib import Path
 from common import (PARAGRAPH_GAP, SAMPLE_RATE, Note, get_token, load_env, split_sentences,
                     work_dir, write_json)
 
-MODEL = "gpt-audio-1.5"
+MODEL = os.environ.get("AUDIO_MODEL_DEPLOYMENT", "gpt-audio-1.5")  # Foundry deployment name
 DEFAULT_VOICE = "ballad"
 
 VOICE_DIRECTION = (
@@ -64,7 +65,7 @@ def _pcm_from_wav_bytes(data: bytes) -> array.array:
     return pcm
 
 
-def _call_model(env: dict, text: str, voice: str) -> tuple[array.array, str]:
+def _call_model(env: dict, text: str, voice: str) -> tuple[array.array, str, dict]:
     body = {
         "model": MODEL,
         "modalities": ["text", "audio"],
@@ -84,7 +85,9 @@ def _call_model(env: dict, text: str, voice: str) -> tuple[array.array, str]:
         try:
             resp = json.load(urllib.request.urlopen(req, timeout=180))
             audio = resp["choices"][0]["message"]["audio"]
-            return _pcm_from_wav_bytes(base64.b64decode(audio["data"])), audio.get("transcript", "")
+            # One machine-readable line per billed call; Col's Notes Studio sums these for its cost report.
+            print("USAGE " + json.dumps({"model": MODEL, "usage": resp.get("usage") or {}}), flush=True)
+            return _pcm_from_wav_bytes(base64.b64decode(audio["data"])), audio.get("transcript", ""), resp.get("usage") or {}
         except urllib.error.HTTPError as e:
             last_err = RuntimeError(f"HTTP {e.code}: {e.read()[:300]!r}")
             if e.code not in (408, 429, 500, 502, 503, 504):
@@ -131,10 +134,11 @@ def _voice_paragraph(env, text, voice, cache_dir: Path, idx: int, min_sim: float
     if pcm_path.exists() and meta_path.exists():
         pcm = array.array("h")
         pcm.frombytes(pcm_path.read_bytes())
+        print(f"  paragraph {idx}: cached ({len(pcm) / SAMPLE_RATE:.1f}s)", flush=True)
         return {"pcm": pcm, **json.loads(meta_path.read_text(encoding="utf-8"))}
     best = None
     for attempt in range(4):
-        pcm, transcript = _call_model(env, text, voice)
+        pcm, transcript, _usage = _call_model(env, text, voice)
         sim = similarity(text, transcript)
         if best is None or sim > best["similarity"]:
             best = {"pcm": pcm, "transcript": transcript, "similarity": round(sim, 3)}
@@ -142,6 +146,7 @@ def _voice_paragraph(env, text, voice, cache_dir: Path, idx: int, min_sim: float
             break
         print(f"  ! paragraph {idx} attempt {attempt + 1} not verbatim (sim {sim:.2f}); retrying", flush=True)
     best["pcm"] = _trim(best["pcm"])
+    print(f"  paragraph {idx}: voiced ({len(best['pcm']) / SAMPLE_RATE:.1f}s, similarity {best['similarity']})", flush=True)
     pcm_path.write_bytes(best["pcm"].tobytes())
     meta_path.write_text(json.dumps({"transcript": best["transcript"], "similarity": best["similarity"]}), encoding="utf-8")
     return best

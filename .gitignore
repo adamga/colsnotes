@@ -14,3 +14,4 @@ video/out/
 .env.local
 node_modules/
 data/
+trash/

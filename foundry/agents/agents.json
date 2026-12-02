@@ -1,0 +1,48 @@
+[
+  {
+    "role": "director",
+    "setting": "DirectorAgent",
+    "defaultName": "colsnotes-video-director",
+    "description": "Oversees turning one Col's Notes note into an animated video. The only agent the Studio talks to.",
+    "instructions": "director.instructions.md",
+    "tools": [
+      "get_note_brief",
+      "load_skill",
+      "generate_voiceover",
+      "write_storyboard",
+      "render_preview",
+      "review_video",
+      "start_render",
+      "get_render_status"
+    ]
+  },
+  {
+    "role": "storyteller",
+    "setting": "StorytellerAgent",
+    "defaultName": "colsnotes-storyteller",
+    "description": "Sub-agent of colsnotes-video-director. Writes the animated storyboard JSON for a note.",
+    "instructions": "storyteller.instructions.md",
+    "tools": [
+      "get_note_brief",
+      "load_skill",
+      "get_sentence_timings",
+      "get_example_storyboard",
+      "get_storyboard",
+      "save_storyboard"
+    ]
+  },
+  {
+    "role": "critic",
+    "setting": "CriticAgent",
+    "defaultName": "colsnotes-video-critic",
+    "description": "Sub-agent of colsnotes-video-director. Reviews a storyboard and its contact sheet; never edits.",
+    "instructions": "critic.instructions.md",
+    "tools": [
+      "get_note_brief",
+      "load_skill",
+      "get_sentence_timings",
+      "get_storyboard",
+      "lint_storyboard_layout"
+    ]
+  }
+]

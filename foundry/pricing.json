@@ -1,0 +1,9 @@
+{
+  "_note": "USD per 1M tokens, used for the Studio's cost estimates. Keys are deployment or model names (longest prefix match). Azure OpenAI Global Standard list prices verified 2026-12-02; edit to match your region, data zone or agreement. Missing fields fall back: cachedInput -> input, audioInput -> input, audioOutput -> output.",
+  "currency": "USD",
+  "models": {
+    "gpt-6.1-sol": { "input": 2.0, "cachedInput": 0.10, "output": 10.0 },
+    "gpt-6-sol": { "input": 2.0, "cachedInput": 0.10, "output": 10.0 },
+    "gpt-audio-1.5": { "input": 2.5, "output": 10.0, "audioInput": 32.0, "audioOutput": 64.0 }
+  }
+}

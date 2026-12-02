@@ -159,6 +159,7 @@ def main() -> None:
     ap.add_argument("--no-music", action="store_true", help="omit the procedural music bed")
     ap.add_argument("--frames", help="comma-separated frame numbers for `stills`")
     ap.add_argument("--draft", action="store_true", help="fast half-resolution render")
+    ap.add_argument("--json", action="store_true", help="`validate`: print {valid, errors, warnings} as JSON")
     args = ap.parse_args()
 
     note = parse_note(resolve_note(args.note))
@@ -174,6 +175,23 @@ def main() -> None:
         return
 
     if args.command == "validate":
+        if args.json:
+            # Machine-readable result for Col's Notes Studio: always exit 0 with {valid, errors, warnings}.
+            path = sbmod.storyboard_path(note)
+            if not path.exists():
+                print(json.dumps({"valid": False, "errors": [f"No storyboard at {path.name}"], "warnings": []}))
+                return
+            try:
+                sb = read_json(path)
+            except ValueError as e:
+                print(json.dumps({"valid": False, "errors": [f"Invalid JSON: {e}"], "warnings": []}))
+                return
+            errors, warnings = sbmod.validate(note, sb)
+            tpath = work_dir(note) / "timings.json"
+            if not errors and tpath.exists():
+                warnings += sbmod.check_durations(sb, note, read_json(tpath))
+            print(json.dumps({"valid": not errors, "errors": errors, "warnings": warnings}, ensure_ascii=False))
+            return
         sb = load_storyboard(note)
         tpath = work_dir(note) / "timings.json"
         if tpath.exists():
@@ -207,7 +225,7 @@ def main() -> None:
     subs = write_subtitles(note.stem, timings, INTRO_SECONDS)
     print("Done:")
     for p in [mp4, *subs]:
-        print("  ", p.relative_to(ROOT))
+        print("  ", p)
 
 
 if __name__ == "__main__":

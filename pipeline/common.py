@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import urllib.parse
@@ -10,10 +11,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NOTES_DIR = ROOT / "notes"
-STORYBOARD_DIR = ROOT / "storyboards"
-WORK_DIR = ROOT / "work"
-OUT_DIR = ROOT / "notesvids"
+# COLSNOTES_DATA_DIR relocates all writable pipeline data (Col's Notes Studio uses its own data folder);
+# by default everything stays in the repo as before.
+DATA_ROOT = Path(os.environ["COLSNOTES_DATA_DIR"]) if os.environ.get("COLSNOTES_DATA_DIR") else ROOT
+NOTES_DIR = DATA_ROOT / "notes"
+STORYBOARD_DIR = DATA_ROOT / "storyboards"
+WORK_DIR = DATA_ROOT / "work"
+OUT_DIR = DATA_ROOT / "notesvids"
 VIDEO_DIR = ROOT / "video"
 
 FPS = 30
@@ -25,26 +29,59 @@ SAMPLE_RATE = 24000
 
 
 def load_env() -> dict[str, str]:
+    """Settings from the repo-root .env, overridden by process environment variables
+    (Col's Notes Studio passes ModelEndpoint / AUDIO_ACCESS_TOKEN this way)."""
     env: dict[str, str] = {}
     path = ROOT / ".env"
-    if not path.exists():
-        raise SystemExit(f"Missing {path}")
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    for k in ("ModelEndpoint", "AuthMode", "SPTenantId", "SPClientId", "SPClientSecret", "AUDIO_ACCESS_TOKEN"):
+        if os.environ.get(k):
+            env[k] = os.environ[k]
+    if not env.get("ModelEndpoint"):
+        raise SystemExit(f"Missing ModelEndpoint: set it in {path} or the environment")
     return env
 
 
 _token_cache: dict[str, tuple[str, float]] = {}
 
 
+def _az_cli_token(env: dict[str, str]) -> tuple[str, float]:
+    """Token for the user signed in with `az login` (AuthMode=azcli)."""
+    import shutil
+    import subprocess
+    az = shutil.which("az") or shutil.which("az.cmd")
+    if not az:
+        raise SystemExit("AuthMode is azcli but the Azure CLI (az) is not installed")
+    cmd = [az, "account", "get-access-token", "--resource", "https://cognitiveservices.azure.com", "-o", "json"]
+    if env.get("SPTenantId"):
+        cmd += ["--tenant", env["SPTenantId"]]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if proc.returncode != 0:
+        raise SystemExit(f"az login token failed (run `az login`): {proc.stderr.strip().splitlines()[-1:]}")
+    resp = json.loads(proc.stdout)
+    return resp["accessToken"], float(resp.get("expires_on") or time.time() + 3000)
+
+
 def get_token(env: dict[str, str]) -> str:
-    """Entra ID client-credentials token for Azure AI (Foundry) using the SP in .env."""
+    """Entra ID token for the gpt-audio endpoint: a caller-supplied AUDIO_ACCESS_TOKEN, else
+    per AuthMode - service principal client credentials (default when SP keys are set) or `az login`."""
+    if env.get("AUDIO_ACCESS_TOKEN"):
+        return env["AUDIO_ACCESS_TOKEN"]
     cached = _token_cache.get("t")
     if cached and cached[1] > time.time() + 120:
         return cached[0]
+    has_sp = all(env.get(k) for k in ("SPTenantId", "SPClientId", "SPClientSecret"))
+    mode = env.get("AuthMode") or ("serviceprincipal" if has_sp else "azcli")
+    if mode == "azcli":
+        _token_cache["t"] = _az_cli_token(env)
+        return _token_cache["t"][0]
+    if not has_sp:
+        raise SystemExit("AuthMode is serviceprincipal but SPTenantId / SPClientId / SPClientSecret are not all set")
     data = urllib.parse.urlencode({
         "grant_type": "client_credentials",
         "client_id": env["SPClientId"],
